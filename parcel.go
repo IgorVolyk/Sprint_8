@@ -40,9 +40,9 @@ func (s ParcelStore) Get(number int) (Parcel, error) {
 	err := row.Scan(&p.Number, &p.Client, &p.Status, &p.Address, &p.CreatedAt)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return p, errors.New("посылка не найдена")
+			return Parcel{}, errors.New("parcel not found")
 		}
-		return p, err
+		return Parcel{}, err // я поменял p на Parsel{} (где p и есть Parsel{}), но объясни пожалуйста смысл замены?
 	}
 
 	return p, nil
@@ -84,18 +84,18 @@ func (s ParcelStore) SetStatus(number int, status string) error {
 }
 
 func (s ParcelStore) SetAddress(number int, address string) error {
-	// реализуйте обновление адреса в таблице parcel
-	// менять адрес можно только если значение статуса registered
-
 	// Сначала проверяем текущий статус посылки
 	var currentStatus string
 	err := s.db.QueryRow("SELECT status FROM parcel WHERE number = ?", number).Scan(&currentStatus)
 	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return errors.New("parcel not found")
+		}
 		return err
 	}
 
 	if currentStatus != ParcelStatusRegistered {
-		return errors.New("нельзя изменить адрес: посылка уже отправлена или доставлена")
+		return errors.New("cannot change address: parcel already sent or delivered")
 	}
 
 	query := `UPDATE parcel SET address = ? WHERE number = ?`
@@ -104,18 +104,18 @@ func (s ParcelStore) SetAddress(number int, address string) error {
 }
 
 func (s ParcelStore) Delete(number int) error {
-	// реализуйте удаление строки из таблицы parcel
-	// удалять строку можно только если значение статуса registered
-
 	// Сначала проверяем текущий статус посылки
 	var currentStatus string
 	err := s.db.QueryRow("SELECT status FROM parcel WHERE number = ?", number).Scan(&currentStatus)
 	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return errors.New("parcel not found")
+		}
 		return err
 	}
 
 	if currentStatus != ParcelStatusRegistered {
-		return errors.New("нельзя удалить посылку: посылка уже отправлена или доставлена")
+		return errors.New("cannot delete parcel: parcel already sent or delivered")
 	}
 
 	query := `DELETE FROM parcel WHERE number = ?`

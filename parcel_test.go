@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/stretchr/testify/require"
+	"github.com/stretchr/testify/assert"
 	_ "modernc.org/sqlite"
 )
 
@@ -33,7 +33,7 @@ func getTestParcel() Parcel {
 func TestAddGetDelete(t *testing.T) {
 	// prepare
 	db, err := sql.Open("sqlite", ":memory:")
-	require.NoError(t, err)
+	assert.NoError(t, err)
 	defer db.Close()
 
 	// Создаем таблицу для тестов
@@ -46,7 +46,7 @@ func TestAddGetDelete(t *testing.T) {
 			created_at TEXT NOT NULL
 		)
 	`)
-	require.NoError(t, err)
+	assert.NoError(t, err)
 
 	store := NewParcelStore(db)
 	parcel := getTestParcel()
@@ -54,35 +54,35 @@ func TestAddGetDelete(t *testing.T) {
 	// add
 	// добавьте новую посылку в БД, убедитесь в отсутствии ошибки и наличии идентификатора
 	id, err := store.Add(parcel)
-	require.NoError(t, err)
-	require.NotZero(t, id)
+	assert.NoError(t, err)
+	assert.NotZero(t, id)
 
 	// get
 	// получите только что добавленную посылку, убедитесь в отсутствии ошибки
 	// проверьте, что значения всех полей в полученном объекте совпадают со значениями полей в переменной parcel
 	retrievedParcel, err := store.Get(id)
-	require.NoError(t, err)
-	require.Equal(t, id, retrievedParcel.Number)
-	require.Equal(t, parcel.Client, retrievedParcel.Client)
-	require.Equal(t, parcel.Status, retrievedParcel.Status)
-	require.Equal(t, parcel.Address, retrievedParcel.Address)
-	require.Equal(t, parcel.CreatedAt, retrievedParcel.CreatedAt)
+	assert.NoError(t, err)
+	assert.Equal(t, id, retrievedParcel.Number)
+	assert.Equal(t, parcel.Client, retrievedParcel.Client)
+	assert.Equal(t, parcel.Status, retrievedParcel.Status)
+	assert.Equal(t, parcel.Address, retrievedParcel.Address)
+	assert.Equal(t, parcel.CreatedAt, retrievedParcel.CreatedAt)
 
 	// delete
 	// удалите добавленную посылку, убедитесь в отсутствии ошибки
 	err = store.Delete(id)
-	require.NoError(t, err)
+	assert.NoError(t, err)
 
 	// проверьте, что посылку больше нельзя получить из БД
 	_, err = store.Get(id)
-	require.Error(t, err)
+	assert.Error(t, err)
 }
 
 // TestSetAddress проверяет обновление адреса
 func TestSetAddress(t *testing.T) {
 	// prepare
 	db, err := sql.Open("sqlite", ":memory:")
-	require.NoError(t, err)
+	assert.NoError(t, err)
 	defer db.Close()
 
 	_, err = db.Exec(`
@@ -94,7 +94,7 @@ func TestSetAddress(t *testing.T) {
 			created_at TEXT NOT NULL
 		)
 	`)
-	require.NoError(t, err)
+	assert.NoError(t, err)
 
 	store := NewParcelStore(db)
 
@@ -102,27 +102,27 @@ func TestSetAddress(t *testing.T) {
 	// добавьте новую посылку в БД, убедитесь в отсутствии ошибки и наличии идентификатора
 	parcel := getTestParcel()
 	id, err := store.Add(parcel)
-	require.NoError(t, err)
-	require.NotZero(t, id)
+	assert.NoError(t, err)
+	assert.NotZero(t, id)
 
 	// set address
 	// обновите адрес, убедитесь в отсутствии ошибки
 	newAddress := "new test address"
 	err = store.SetAddress(id, newAddress)
-	require.NoError(t, err)
+	assert.NoError(t, err)
 
 	// check
 	// получите добавленную посылку и убедитесь, что адрес обновился
 	updatedParcel, err := store.Get(id)
-	require.NoError(t, err)
-	require.Equal(t, newAddress, updatedParcel.Address)
+	assert.NoError(t, err)
+	assert.Equal(t, newAddress, updatedParcel.Address)
 }
 
 // TestSetStatus проверяет обновление статуса
 func TestSetStatus(t *testing.T) {
 	// prepare
 	db, err := sql.Open("sqlite", ":memory:")
-	require.NoError(t, err)
+	assert.NoError(t, err)
 	defer db.Close()
 
 	_, err = db.Exec(`
@@ -134,7 +134,7 @@ func TestSetStatus(t *testing.T) {
 			created_at TEXT NOT NULL
 		)
 	`)
-	require.NoError(t, err)
+	assert.NoError(t, err)
 
 	store := NewParcelStore(db)
 
@@ -142,26 +142,26 @@ func TestSetStatus(t *testing.T) {
 	// добавьте новую посылку в БД, убедитесь в отсутствии ошибки и наличии идентификатора
 	parcel := getTestParcel()
 	id, err := store.Add(parcel)
-	require.NoError(t, err)
-	require.NotZero(t, id)
+	assert.NoError(t, err)
+	assert.NotZero(t, id)
 
 	// set status
 	// обновите статус, убедитесь в отсутствии ошибки
 	err = store.SetStatus(id, ParcelStatusSent)
-	require.NoError(t, err)
+	assert.NoError(t, err)
 
 	// check
 	// получите добавленную посылку и убедитесь, что статус обновился
 	updatedParcel, err := store.Get(id)
-	require.NoError(t, err)
-	require.Equal(t, ParcelStatusSent, updatedParcel.Status)
+	assert.NoError(t, err)
+	assert.Equal(t, ParcelStatusSent, updatedParcel.Status)
 }
 
 // TestGetByClient проверяет получение посылок по идентификатору клиента
 func TestGetByClient(t *testing.T) {
 	// prepare
 	db, err := sql.Open("sqlite", ":memory:")
-	require.NoError(t, err)
+	assert.NoError(t, err)
 	defer db.Close()
 
 	_, err = db.Exec(`
@@ -173,7 +173,7 @@ func TestGetByClient(t *testing.T) {
 			created_at TEXT NOT NULL
 		)
 	`)
-	require.NoError(t, err)
+	assert.NoError(t, err)
 
 	store := NewParcelStore(db)
 
@@ -193,8 +193,8 @@ func TestGetByClient(t *testing.T) {
 	// add
 	for i := 0; i < len(parcels); i++ {
 		id, err := store.Add(parcels[i]) // добавьте новую посылку в БД, убедитесь в отсутствии ошибки и наличии идентификатора
-		require.NoError(t, err)
-		require.NotZero(t, id)
+		assert.NoError(t, err)
+		assert.NotZero(t, id)
 
 		// обновляем идентификатор добавленной у посылки
 		parcels[i].Number = id
@@ -205,22 +205,22 @@ func TestGetByClient(t *testing.T) {
 
 	// get by client
 	storedParcels, err := store.GetByClient(client) // получите список посылок по идентификатору клиента, сохранённого в переменной client
-	require.NoError(t, err)
+	assert.NoError(t, err)
 	// убедитесь, что количество полученных посылок совпадает с количеством добавленных
-	require.Len(t, storedParcels, len(parcels))
+	assert.Len(t, storedParcels, len(parcels))
 
 	// check
 	for _, parcel := range storedParcels {
 		// в parcelMap лежат добавленные посылки, ключ - идентификатор посылки, значение - сама посылка
 		// убедитесь, что все посылки из storedParcels есть в parcelMap
 		expectedParcel, exists := parcelMap[parcel.Number]
-		require.True(t, exists)
+		assert.True(t, exists)
 
 		// убедитесь, что значения полей полученных посылок заполнены верно
-		require.Equal(t, expectedParcel.Number, parcel.Number)
-		require.Equal(t, expectedParcel.Client, parcel.Client)
-		require.Equal(t, expectedParcel.Status, parcel.Status)
-		require.Equal(t, expectedParcel.Address, parcel.Address)
-		require.Equal(t, expectedParcel.CreatedAt, parcel.CreatedAt)
+		assert.Equal(t, expectedParcel.Number, parcel.Number)
+		assert.Equal(t, expectedParcel.Client, parcel.Client)
+		assert.Equal(t, expectedParcel.Status, parcel.Status)
+		assert.Equal(t, expectedParcel.Address, parcel.Address)
+		assert.Equal(t, expectedParcel.CreatedAt, parcel.CreatedAt)
 	}
 }
